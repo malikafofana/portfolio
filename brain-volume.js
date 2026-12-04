@@ -67,12 +67,12 @@
   ctx.clearRect(0,0,512,512);
   fibers(ctx,time,assembly,false);
   ctx.save();ctx.translate(30.72,30.72);ctx.scale(.88,.88);
-  if(assembly>=1)ctx.drawImage(surface,0,0);
+  if(assembly>=1)ctx.drawImage(source,0,0,512,512);
   else{
    for(const p of pieces){
     const t=smooth((assembly-p.delay)/.7),loose=1-t;
     ctx.save();ctx.globalAlpha=smooth(t*3);ctx.translate(p.x+8+p.dx*loose,p.y+8+p.dy*loose);ctx.rotate(p.rotation*loose);
-    ctx.drawImage(surface,p.x,p.y,16,16,-8,-8,16,16);ctx.restore();
+    ctx.drawImage(source,p.x*source.naturalWidth/512,p.y*source.naturalHeight/512,16*source.naturalWidth/512,16*source.naturalHeight/512,-8,-8,16,16);ctx.restore();
    }
   }
   if(assembly>.92){
@@ -117,8 +117,11 @@
   }
   const restart=()=>{if(loaded&&!frame&&!stopped&&visible&&!document.hidden)frame=requestAnimationFrame(draw);};reduced.addEventListener('change',restart);
   const visibility=()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0;}else restart();};document.addEventListener('visibilitychange',visibility);
+  const restore=()=>{ctx.setTransform(dpr,0,0,dpr,0,0);last=-100;restart();};
+  const lost=event=>{event.preventDefault();cancelAnimationFrame(frame);frame=0;canvas.parentElement?.classList.remove('has-brain-volume');};
+  canvas.addEventListener('contextlost',lost);canvas.addEventListener('contextrestored',restore);window.addEventListener('pageshow',restore);
   ready.then(()=>{if(stopped)return;prepare();loaded=true;start=performance.now();restart();}).catch(()=>{canvas.remove();onAssembled();});
-  return()=>{stopped=true;cancelAnimationFrame(frame);observer?.disconnect();reduced.removeEventListener('change',restart);document.removeEventListener('visibilitychange',visibility);};
+  return()=>{stopped=true;cancelAnimationFrame(frame);observer?.disconnect();reduced.removeEventListener('change',restart);document.removeEventListener('visibilitychange',visibility);canvas.removeEventListener('contextlost',lost);canvas.removeEventListener('contextrestored',restore);window.removeEventListener('pageshow',restore);};
  }
  window.BrainVolume={mount,setDepth(host,value){const canvas=host.querySelector('.brain-volume');if(canvas)canvas.brainDepth=clamp(value);}};
  for(const host of document.querySelectorAll('.hero-visual .brain-wrap,#brain-exit-visual')){
