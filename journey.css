@@ -98,14 +98,14 @@ html.brain-intro-playing .hero-visual .brain-wrap{visibility:hidden;}
 @media(max-width:980px){.hero-visual{align-self:flex-end;margin-left:auto;margin-right:0;}.brain-intro-visual{width:min(74vw,420px);}}
 @media(prefers-reduced-motion:reduce){.brain-intro{display:none;}}
 /* Scrolling enters the same brain assembled in the opening. */
-.brain-entry-scroll{position:relative;height:230svh;z-index:2;}
+.brain-entry-scroll{position:relative;height:185svh;z-index:2;}
 .brain-entry-scroll .hero{position:sticky;top:0;height:100svh;min-height:100svh;overflow:hidden;}
 .brain-entry-scroll .hero-visual{transform-origin:center;will-change:transform,opacity;}
 .brain-entry-scroll .hero-inner{will-change:opacity;}
 .brain-intro{overflow:hidden;}
 @media(max-width:980px){.brain-entry-scroll .hero{padding-top:100px;padding-bottom:30px;}.brain-entry-scroll .hero-visual{width:clamp(220px,52vw,380px);}}
 @media(prefers-reduced-motion:reduce){.brain-entry-scroll{height:auto;}.brain-entry-scroll .hero{position:relative;height:auto;}.brain-entry-scroll .hero-inner{opacity:1!important;pointer-events:auto!important;}}
-.brain-exit-scroll{position:relative;height:200svh;z-index:2;}
+.brain-exit-scroll{position:relative;height:175svh;z-index:2;}
 .brain-exit-scene{position:sticky;top:0;height:100svh;overflow:hidden;}
 .brain-exit-visual{position:absolute;left:50%;top:45%;width:clamp(260px,45vw,540px);aspect-ratio:1;transform:translate(-50%,-50%) scale(12);transform-origin:center;opacity:0;will-change:transform,opacity;}
 .brain-exit-visual .brain-shape{stroke:url(#exitBrainGrad);stroke-width:3;fill:none;}

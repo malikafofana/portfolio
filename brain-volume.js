@@ -88,8 +88,10 @@
  }
  function paintPassage(ctx,time,depth){
   // The cortex dissolves before magnification; independent depths replace the flat surface.
-  paint(ctx,time,1);
-  ctx.save();ctx.globalCompositeOperation='destination-in';ctx.globalAlpha=1-smooth((depth-.03)/.46);ctx.fillStyle='#fff';ctx.fillRect(0,0,512,512);ctx.restore();
+  if(depth<.49){
+   paint(ctx,time,1);
+   ctx.save();ctx.globalCompositeOperation='destination-in';ctx.globalAlpha=1-smooth((depth-.03)/.46);ctx.fillStyle='#fff';ctx.fillRect(0,0,512,512);ctx.restore();
+  }else ctx.clearRect(0,0,512,512);
   const alpha=smooth(depth/.18);
   const points=cloud.map(p=>{const distance=620-depth*535+p.z,scale=620/Math.max(48,distance);const x=256+(p.x-256)*scale,y=245+(p.y-245)*scale,fade=1-smooth((Math.hypot(x-256,y-245)-175)/78);return {x,y,scale,fade,visible:distance>48&&fade>.001};});
   ctx.save();ctx.lineWidth=.65;
@@ -100,7 +102,7 @@
  function mount(canvas,{assemble=false,onAssembled=()=>{}}={}){
   const ctx=canvas.getContext('2d');if(!ctx)return()=>{};
   const reduced=window.matchMedia('(prefers-reduced-motion:reduce)');
-  const dpr=Math.min(window.devicePixelRatio||1,1.5);canvas.width=512*dpr;canvas.height=512*dpr;ctx.scale(dpr,dpr);
+  const dpr=Math.min(window.devicePixelRatio||1,window.innerWidth<=1100?1:1.5);canvas.width=512*dpr;canvas.height=512*dpr;ctx.scale(dpr,dpr);
   let start=0,frame=0,last=-100,done=false,visible=true,stopped=false,loaded=false;
   const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)restart();else{cancelAnimationFrame(frame);frame=0;}}):null;
   observer?.observe(canvas);

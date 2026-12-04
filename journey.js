@@ -81,7 +81,7 @@
   }
   markers=[hero,document.getElementById('histoire'),document.getElementById('competences'),...document.querySelectorAll('.t-entry'),document.getElementById('certifications'),document.getElementById('contact')].filter(Boolean);
  }
- function resize(){brain.style.transform="";brain.style.opacity="";entranceBounds=null;width=window.innerWidth;height=window.innerHeight;dpr=Math.min(window.devicePixelRatio||1,1.5);canvas.width=width*dpr;canvas.height=height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);build();measureEntrance();request();}
+ function resize(){brain.style.transform="";brain.style.opacity="";entranceBounds=null;width=window.innerWidth;height=window.innerHeight;dpr=Math.min(window.devicePixelRatio||1,width<=1100?1:1.5);canvas.width=width*dpr;canvas.height=height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);build();measureEntrance();request();}
 
  function measureEntrance(){
   const rect=brain.getBoundingClientRect();
@@ -154,6 +154,9 @@
   // Keep the direction and velocity continuous as the fiber camera slows down.
   const exitTravel=exitRange*1.8*(exitProgress-.5*exitProgress*exitProgress);
   const camera=scroll<exitStart?-1650+scroll*1.8:-1650+exitStart*1.8+exitTravel,center=route(camera+500);
+  const entryRange=Math.max(1,entryScene.offsetHeight-hero.offsetHeight);
+  const worldVisible=scroll>entryRange*.38&&scroll<exitStart+exitRange*.8;
+  if(worldVisible){
   const projected=cells.map(cell=>project(cell,camera,center));
   ctx.lineWidth=.65;
   for(let edgeIndex=0;edgeIndex<edges.length;edgeIndex++){
@@ -174,6 +177,7 @@
    ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fill();
    if(r>1.5){ctx.fillStyle=`rgba(77,122,255,${p.alpha*.035})`;ctx.beginPath();ctx.arc(p.x,p.y,r*5,0,Math.PI*2);ctx.fill();}
   }
+  }
   ctx.globalAlpha=1;
   updateAnatomy();
   const total=Math.max(1,docHeight-height);document.documentElement.style.setProperty('--world-progress',Math.min(1,scroll/total));
@@ -190,7 +194,7 @@
  let previousFrame=0;
  function frame(time){raf=0;if(document.hidden){previousFrame=0;return;}
   const elapsed=previousFrame?Math.min(64,time-previousFrame):16.67;previousFrame=time;
-  scroll=paused?target:scroll+(target-scroll)*(1-Math.exp(-elapsed/75));if(Math.abs(scroll-target)<.1)scroll=target;
+  scroll=paused?target:scroll+(target-scroll)*(1-Math.exp(-elapsed/35));if(Math.abs(scroll-target)<.1)scroll=target;
   const exitStart=exitScene.getBoundingClientRect().top+window.scrollY;
   const inTransition=scroll<entryScene.offsetHeight-hero.offsetHeight||(scroll>=exitStart&&scroll<=exitStart+exitScene.offsetHeight-exitScene.firstElementChild.offsetHeight);
   const interval=inTransition?0:(width<700?28:16);if(time-last>=interval){draw(time);last=time;}
